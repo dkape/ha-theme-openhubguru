@@ -1,0 +1,10 @@
+{
+  "package": "@guru/tokens",
+  "version": "0.1.0",
+  "registry": "https://code.kapeplus.de/api/packages/kapeplus.de/npm/",
+  "integrity": "sha512-jXVBp5jbUoy38wm1M09n5avozDNaoekNw7GqMMzh2iYn8ekFfJZgZgDS9389pvDgXBJnqJcWPPeoTUBdrmLlNQ==",
+  "file": "dist/ha-theme.yaml",
+  "sha256": "4c0016c9f5b7ced423cd6edd1b9cafcedd232f15901e2093a65cf9c9e5ca6238",
+  "source_theme": "OpenGuru",
+  "source_mode": "dark"
+}

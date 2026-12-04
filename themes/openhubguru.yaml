@@ -1,19 +1,25 @@
 # OpenHubGuru – Home Assistant Theme
-# OLED High-Tech Darkmode mit Cyan/Sky-Akzent, abgeleitet aus den Design-Tokens
-# des OpenHubGuru-Frontends (frontend/public/index.html, tailwind.config):
-#   brand  #38bdf8 / hover #0ea5e9 / dark #0369a1
-#   oled   bg #05070c / surface #0d131f / card #121a2b / border #1e293b
-# Spezifikation: docs/Home-Assistant-Theme-Specification.md (Karte c-6e41d4)
+# AUTO-GENERIERT – nicht direkt bearbeiten.
+#   Overlay/Template: theme-src/openhubguru.template.yaml (HA-Variablen, card-mod)
+#   Tokens:           tokens/ha-theme.tokens.yaml (@guru/tokens@0.1.0, OpenGuru.modes.dark)
+#   Neu erzeugen:     python3 scripts/build_theme.py   (CI prüft mit --check)
+# OLED High-Tech Darkmode mit Cyan/Sky-Akzent. Alle Farben, Radien, Schatten und
+# die Schrift stammen aus den Suite-Design-Tokens (open-guru-suite/packages/tokens);
+# die zusätzlichen HA-/Material-/MDC-Variablen leiten sich davon ab.
+# Spezifikation: docs/Home-Assistant-Theme-Specification.md (Karte c-6e41d4),
+# Token-Anbindung: docs/Token-Sync.md (Karte c-84655d / GS-12).
 #
-# Dark-only: Die Palette liegt unter modes.dark (damit HA den Dark-Mode-Flag
-# setzt) und wird per YAML-Anker auch für modes.light verwendet – das Theme
-# sieht also unabhängig von der Profil-Einstellung gleich aus.
+# Dark-only (Suite-Entscheidung: Hub/Fin = oled): Die Palette liegt unter modes.dark
+# (damit HA den Dark-Mode-Flag setzt) und wird per YAML-Anker auch für modes.light
+# verwendet – das Theme sieht also unabhängig von der Profil-Einstellung gleich aus.
 
 openhubguru:
   modes:
     dark: &ohg-palette
       # ── Typografie ────────────────────────────────────────────────
-      primary-font-family: &ohg-font-sans 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+      # Inter (Suite-Entscheidung) wird NICHT per CDN geladen: ohne lokal installierte
+      # Inter greift der Fallback system-ui.
+      primary-font-family: &ohg-font-sans '"Inter", system-ui, sans-serif'
       paper-font-common-base_-_font-family: *ohg-font-sans
       paper-font-body1_-_font-family: *ohg-font-sans
       ha-font-family-body: *ohg-font-sans
@@ -34,28 +40,32 @@ openhubguru:
 
       # ── Brand / Akzent ────────────────────────────────────────────
       primary-color: "#38bdf8"
-      accent-color: "#38bdf8"
-      light-primary-color: "#7dd3fc"
+      accent-color: "#0ea5e9"
+      light-primary-color: "rgba(56 189 248 / .15)"
       dark-primary-color: "#0369a1"
+      # light-primary-color ist im Suite-Token ein 15-%-Cyan-Tint (brand-soft). HA zeichnet
+      # darauf Text in text-light-primary-color (Default dunkel, z. B. Avatar-Initialen) –
+      # auf dem Tint wäre das ~1.6:1. Daher helle Textfarbe (Kontrast-Gate in build_theme.py).
+      text-light-primary-color: "#f1f5f9"
       rgb-primary-color: "56, 189, 248"
-      rgb-accent-color: "56, 189, 248"
+      rgb-accent-color: "14, 165, 233"
       mdc-theme-primary: "#38bdf8"
-      mdc-theme-secondary: "#38bdf8"
+      mdc-theme-secondary: "#0ea5e9"
 
       # ── Text ──────────────────────────────────────────────────────
-      primary-text-color: "#f8fafc"
+      primary-text-color: "#f1f5f9"
       secondary-text-color: "#94a3b8"
       disabled-text-color: "#64748b"
       # Text auf Flächen in primary-color (Cyan) – dunkel wie im Frontend
-      # (selection:text-black), weiß hätte auf #38bdf8 zu wenig Kontrast.
+      # (selection:text-black), weiß hätte auf Cyan zu wenig Kontrast.
       text-primary-color: "#05070c"
       text-accent-color: "#05070c"
-      rgb-primary-text-color: "248, 250, 252"
+      rgb-primary-text-color: "241, 245, 249"
       rgb-secondary-text-color: "148, 163, 184"
       rgb-text-primary-color: "5, 7, 12"
-      material-body-text-color: "#f8fafc"
+      material-body-text-color: "#f1f5f9"
       material-secondary-text-color: "#94a3b8"
-      mdc-theme-text-primary-on-background: "#f8fafc"
+      mdc-theme-text-primary-on-background: "#f1f5f9"
       mdc-theme-on-primary: "#05070c"
 
       # ── Rahmen, Karten, Schatten ──────────────────────────────────
@@ -63,15 +73,15 @@ openhubguru:
       outline-color: "#1e293b"
       ha-card-border-color: "#1e293b"
       ha-card-border-width: "1px"
-      ha-card-border-radius: "12px"
-      ha-card-box-shadow: "0 4px 20px -2px rgba(0, 0, 0, 0.5)"
-      ha-card-header-color: "#f8fafc"
-      ha-dialog-border-radius: "12px"
+      ha-card-border-radius: "0.75rem"
+      ha-card-box-shadow: "0 4px 6px -1px rgb(0 0 0 / .5)"
+      ha-card-header-color: "#f1f5f9"
+      ha-dialog-border-radius: "0.75rem"
       ha-dialog-surface-background: "#121a2b"
 
       # ── Header & Sidebar ──────────────────────────────────────────
       app-header-background-color: "#0d131f"
-      app-header-text-color: "#f8fafc"
+      app-header-text-color: "#f1f5f9"
       app-header-selection-bar-color: "#38bdf8"
       app-header-border-bottom: "1px solid #1e293b"
       sidebar-background-color: "#0d131f"
@@ -109,12 +119,12 @@ openhubguru:
       label-badge-red: "#fb7185"
       label-badge-grey: "#64748b"
       label-badge-background-color: "#121a2b"
-      label-badge-text-color: "#f8fafc"
+      label-badge-text-color: "#f1f5f9"
 
       # ── Eingaben, Schalter, Slider ────────────────────────────────
       input-fill-color: "#0d131f"
       input-disabled-fill-color: "#0d131f"
-      input-ink-color: "#f8fafc"
+      input-ink-color: "#f1f5f9"
       input-label-ink-color: "#94a3b8"
       input-disabled-ink-color: "#64748b"
       input-idle-line-color: "#1e293b"
@@ -137,6 +147,7 @@ openhubguru:
       markdown-code-background-color: "#05070c"
       code-editor-background-color: "#05070c"
       codemirror-keyword: "#38bdf8"
+      # sky-300 – kein Suite-Token (Syntax-Highlighting), bleibt Overlay-Literal.
       codemirror-property: "#7dd3fc"
       codemirror-string: "#34d399"
       codemirror-number: "#fbbf24"
