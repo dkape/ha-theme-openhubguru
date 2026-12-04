@@ -1,0 +1,210 @@
+# OpenHubGuru – Home Assistant Theme
+# AUTO-GENERIERT – nicht direkt bearbeiten.
+#   Overlay/Template: theme-src/openhubguru.template.yaml (HA-Variablen, card-mod)
+#   Tokens:           tokens/ha-theme.tokens.yaml (@guru/tokens@{{@version}}, OpenGuru.modes.dark)
+#   Neu erzeugen:     python3 scripts/build_theme.py   (CI prüft mit --check)
+# OLED High-Tech Darkmode mit Cyan/Sky-Akzent. Alle Farben, Radien, Schatten und
+# die Schrift stammen aus den Suite-Design-Tokens (open-guru-suite/packages/tokens);
+# die zusätzlichen HA-/Material-/MDC-Variablen leiten sich davon ab.
+# Spezifikation: docs/Home-Assistant-Theme-Specification.md (Karte c-6e41d4),
+# Token-Anbindung: docs/Token-Sync.md (Karte c-84655d / GS-12).
+#
+# Dark-only (Suite-Entscheidung: Hub/Fin = oled): Die Palette liegt unter modes.dark
+# (damit HA den Dark-Mode-Flag setzt) und wird per YAML-Anker auch für modes.light
+# verwendet – das Theme sieht also unabhängig von der Profil-Einstellung gleich aus.
+
+openhubguru:
+  modes:
+    dark: &ohg-palette
+      # ── Typografie ────────────────────────────────────────────────
+      # Inter (Suite-Entscheidung) wird NICHT per CDN geladen: ohne lokal installierte
+      # Inter greift der Fallback system-ui.
+      primary-font-family: &ohg-font-sans '{{primary-font-family}}'
+      paper-font-common-base_-_font-family: *ohg-font-sans
+      paper-font-body1_-_font-family: *ohg-font-sans
+      ha-font-family-body: *ohg-font-sans
+      ha-font-family-heading: *ohg-font-sans
+      code-font-family: &ohg-font-mono 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'
+      ha-font-family-code: *ohg-font-mono
+
+      # ── Hintergründe ──────────────────────────────────────────────
+      primary-background-color: "{{primary-background-color}}"
+      secondary-background-color: "{{secondary-background-color}}"
+      lovelace-background: "{{primary-background-color}}"
+      card-background-color: "{{card-background-color}}"
+      ha-card-background: "{{ha-card-background}}"
+      clear-background-color: "{{primary-background-color}}"
+      material-background-color: "{{card-background-color}}"
+      material-secondary-background-color: "{{secondary-background-color}}"
+      mdc-theme-surface: "{{card-background-color}}"
+
+      # ── Brand / Akzent ────────────────────────────────────────────
+      primary-color: "{{primary-color}}"
+      accent-color: "{{accent-color}}"
+      light-primary-color: "{{light-primary-color}}"
+      dark-primary-color: "{{dark-primary-color}}"
+      # light-primary-color ist im Suite-Token ein 15-%-Cyan-Tint (brand-soft). HA zeichnet
+      # darauf Text in text-light-primary-color (Default dunkel, z. B. Avatar-Initialen) –
+      # auf dem Tint wäre das ~1.6:1. Daher helle Textfarbe (Kontrast-Gate in build_theme.py).
+      text-light-primary-color: "{{primary-text-color}}"
+      rgb-primary-color: "{{rgb:primary-color}}"
+      rgb-accent-color: "{{rgb:accent-color}}"
+      mdc-theme-primary: "{{primary-color}}"
+      mdc-theme-secondary: "{{accent-color}}"
+
+      # ── Text ──────────────────────────────────────────────────────
+      primary-text-color: "{{primary-text-color}}"
+      secondary-text-color: "{{secondary-text-color}}"
+      disabled-text-color: "{{disabled-text-color}}"
+      # Text auf Flächen in primary-color (Cyan) – dunkel wie im Frontend
+      # (selection:text-black), weiß hätte auf Cyan zu wenig Kontrast.
+      text-primary-color: "{{text-primary-color}}"
+      text-accent-color: "{{text-primary-color}}"
+      rgb-primary-text-color: "{{rgb:primary-text-color}}"
+      rgb-secondary-text-color: "{{rgb:secondary-text-color}}"
+      rgb-text-primary-color: "{{rgb:text-primary-color}}"
+      material-body-text-color: "{{primary-text-color}}"
+      material-secondary-text-color: "{{secondary-text-color}}"
+      mdc-theme-text-primary-on-background: "{{primary-text-color}}"
+      mdc-theme-on-primary: "{{text-primary-color}}"
+
+      # ── Rahmen, Karten, Schatten ──────────────────────────────────
+      divider-color: "{{divider-color}}"
+      outline-color: "{{divider-color}}"
+      ha-card-border-color: "{{ha-card-border-color}}"
+      ha-card-border-width: "1px"
+      ha-card-border-radius: "{{ha-card-border-radius}}"
+      ha-card-box-shadow: "{{ha-card-box-shadow}}"
+      ha-card-header-color: "{{primary-text-color}}"
+      ha-dialog-border-radius: "{{ha-card-border-radius}}"
+      ha-dialog-surface-background: "{{card-background-color}}"
+
+      # ── Header & Sidebar ──────────────────────────────────────────
+      app-header-background-color: "{{app-header-background-color}}"
+      app-header-text-color: "{{app-header-text-color}}"
+      app-header-selection-bar-color: "{{primary-color}}"
+      app-header-border-bottom: "1px solid {{divider-color}}"
+      sidebar-background-color: "{{sidebar-background-color}}"
+      sidebar-menu-button-background-color: "{{sidebar-background-color}}"
+      sidebar-text-color: "{{sidebar-text-color}}"
+      sidebar-icon-color: "{{sidebar-icon-color}}"
+      sidebar-selected-text-color: "{{sidebar-selected-text-color}}"
+      sidebar-selected-icon-color: "{{sidebar-selected-icon-color}}"
+
+      # ── Entity-States ─────────────────────────────────────────────
+      state-icon-color: "{{state-icon-color}}"
+      state-icon-active-color: "{{primary-color}}"
+      state-active-color: "{{primary-color}}"
+      state-inactive-color: "{{disabled-text-color}}"
+      state-unavailable-color: "{{disabled-text-color}}"
+      paper-item-icon-color: "{{state-icon-color}}"
+      paper-item-icon-active-color: "{{primary-color}}"
+      history-unavailable-color: "{{divider-color}}"
+      state-alarm_control_panel-armed_away-color: "{{success-color}}"
+      state-alarm_control_panel-armed_home-color: "{{success-color}}"
+      state-alarm_control_panel-pending-color: "{{warning-color}}"
+      state-alarm_control_panel-triggered-color: "{{error-color}}"
+      state-binary_sensor-problem-on-color: "{{error-color}}"
+      state-binary_sensor-safety-on-color: "{{error-color}}"
+      state-binary_sensor-smoke-on-color: "{{error-color}}"
+
+      # ── Semantische Status-Farben (Pulse/Mesh) ────────────────────
+      success-color: "{{success-color}}"
+      info-color: "{{info-color}}"
+      warning-color: "{{warning-color}}"
+      error-color: "{{error-color}}"
+      label-badge-green: "{{success-color}}"
+      label-badge-blue: "{{info-color}}"
+      label-badge-yellow: "{{warning-color}}"
+      label-badge-red: "{{error-color}}"
+      label-badge-grey: "{{disabled-text-color}}"
+      label-badge-background-color: "{{card-background-color}}"
+      label-badge-text-color: "{{primary-text-color}}"
+
+      # ── Eingaben, Schalter, Slider ────────────────────────────────
+      input-fill-color: "{{secondary-background-color}}"
+      input-disabled-fill-color: "{{secondary-background-color}}"
+      input-ink-color: "{{primary-text-color}}"
+      input-label-ink-color: "{{secondary-text-color}}"
+      input-disabled-ink-color: "{{disabled-text-color}}"
+      input-idle-line-color: "{{divider-color}}"
+      input-hover-line-color: "{{accent-color}}"
+      input-outlined-idle-border-color: "{{divider-color}}"
+      input-outlined-hover-border-color: "{{accent-color}}"
+      switch-checked-color: "{{primary-color}}"
+      switch-checked-button-color: "{{primary-color}}"
+      switch-checked-track-color: "rgba({{rgb:primary-color}}, 0.3)"
+      switch-unchecked-button-color: "{{secondary-text-color}}"
+      switch-unchecked-track-color: "{{divider-color}}"
+      slider-color: "{{primary-color}}"
+      slider-secondary-color: "{{accent-color}}"
+      slider-bar-color: "{{divider-color}}"
+
+      # ── Tabellen, Code, Markdown, Scrollbar ───────────────────────
+      data-table-background-color: "{{card-background-color}}"
+      table-row-background-color: "{{card-background-color}}"
+      table-row-alternative-background-color: "{{secondary-background-color}}"
+      markdown-code-background-color: "{{primary-background-color}}"
+      code-editor-background-color: "{{primary-background-color}}"
+      codemirror-keyword: "{{primary-color}}"
+      # sky-300 – kein Suite-Token (Syntax-Highlighting), bleibt Overlay-Literal.
+      codemirror-property: "#7dd3fc"
+      codemirror-string: "{{success-color}}"
+      codemirror-number: "{{warning-color}}"
+      codemirror-comment: "{{disabled-text-color}}"
+      scrollbar-thumb-color: "{{divider-color}}"
+
+    light: *ohg-palette
+
+  # ── card-mod (optional, nur aktiv wenn card-mod installiert ist) ──
+  # Glassmorphism, Akzent-Glow und schlanke Scrollbars aus der Spec §2.3.
+  card-mod-theme: openhubguru
+  # Nur CSS-Strings: card-mod 4.2.1 lädt *-yaml-Theme-Schlüssel über eine
+  # Developer-Tools-Route, die es in HA 2026.10 nicht mehr gibt – YAML bleibt hängen.
+  # Verschachtelte Shadow-Roots (Rundskalen) daher per card_mod in der Karte.
+  card-mod-root: |
+    app-toolbar, .header {
+      border-bottom: 1px solid {{divider-color}};
+      backdrop-filter: blur(12px);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba({{rgb:primary-background-color}}, 0.6); }
+    ::-webkit-scrollbar-thumb { background: {{divider-color}}; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: {{primary-color}}; }
+  card-mod-card: |
+    ha-card {
+      background: rgba({{rgb:card-background-color}}, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    ha-card:hover {
+      border-color: rgba({{rgb:primary-color}}, 0.4);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 0 24px -6px rgba({{rgb:primary-color}}, 0.35);
+    }
+    /* Icon-Glow in der Zustandsfarbe (wie OpenHubGuru: drop-shadow(var(--st))),
+       nur für aktive Zustände – inaktive Icons bleiben flach. */
+    ha-tile-icon:not([data-state="off"]):not([data-state="unavailable"]):not([data-state="unknown"]):not([data-state="closed"]):not([data-state="idle"]):not([data-state="standby"]):not([data-state="not_home"]) ha-state-icon {
+      filter: drop-shadow(0 0 4px var(--tile-color)) drop-shadow(0 0 10px var(--tile-color));
+    }
+    mushroom-shape-icon ha-state-icon {
+      filter: drop-shadow(0 0 4px var(--icon-color, var(--primary-color)));
+    }
+    /* Graphen. Sensor-Karte: Linie in --accent-color, Glow in derselben Farbe. */
+    hui-graph-header-footer {
+      filter: drop-shadow(0 0 4px var(--accent-color)) drop-shadow(0 0 10px var(--accent-color));
+    }
+    /* HA-Charts (Statistik, Verlauf) zeichnen auf Canvas, ApexCharts/Plotly haben die
+       Serienfarbe in Gradients bzw. Inline-Styles – per CSS nicht greifbar, daher hier
+       Brand-Cyan. Farbtreuer Glow je Serie: per card_mod in der Karte (überschreibt das). */
+    statistics-chart, state-history-charts {
+      filter: drop-shadow(0 0 2px rgba({{rgb:primary-color}}, 0.35)) drop-shadow(0 0 6px rgba({{rgb:primary-color}}, 0.2));
+    }
+    path.apexcharts-line, .scatterlayer path.js-line {
+      filter: drop-shadow(0 0 3px rgba({{rgb:primary-color}}, 0.55)) drop-shadow(0 0 8px rgba({{rgb:primary-color}}, 0.25));
+    }
+  # Modern-Circular-Gauge-Badge: Bogen in der Skalenfarbe.
+  card-mod-badge: |
+    g > path.arc.current {
+      filter: drop-shadow(0 0 4px var(--gauge-color)) drop-shadow(0 0 10px var(--gauge-color));
+    }

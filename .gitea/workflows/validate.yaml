@@ -2,11 +2,26 @@ name: validate
 on: [push, pull_request]
 jobs:
   validate:
-    # LIGHT: ein Python-Skript, kein amd64-Bedarf (siehe shared-pipelines README "Runner-Klassen").
+    # LIGHT: Python-Skripte, kein amd64-Bedarf (siehe shared-pipelines README "Runner-Klassen").
     runs-on: ${{ vars.CI_RUNNER_LIGHT || 'arm64' }}
     steps:
       - uses: actions/checkout@v4
       # Das Runner-Image ist PEP 668 "externally-managed": ein nacktes `pip install` bricht ab
       # (daran ist jeder Lauf seit dem Image-Update gescheitert). PyYAML ist meist schon da.
       - run: python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --break-system-packages pyyaml
+      # Token-Sync (c-84655d): themes/openhubguru.yaml muss exakt dem Generat aus
+      # tokens/ha-theme.tokens.yaml (@guru/tokens, sha256 aus tokens/lock.json) + Template entsprechen.
+      - name: Theme-Sync-Check (@guru/tokens -> themes/openhubguru.yaml)
+        run: python3 scripts/build_theme.py --check --contrast-report
+      - name: Tests
+        run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/validate_theme.py
+      # Optional: vendorte Token-Datei gegen die Gitea-npm-Registry prüfen. Läuft nur, wenn das
+      # Secret NPM_READ_TOKEN (read:package) im Repo gesetzt ist; sonst übersprungen.
+      - name: Registry-Check (@guru/tokens-Version aus tokens/lock.json)
+        env:
+          GITEA_NPM_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
+        run: |
+          if [ -z "$GITEA_NPM_TOKEN" ]; then echo "NPM_READ_TOKEN nicht gesetzt – Registry-Check übersprungen"; exit 0; fi
+          command -v npm >/dev/null || { echo "npm fehlt im Runner – Registry-Check übersprungen"; exit 0; }
+          scripts/sync_tokens.sh --check

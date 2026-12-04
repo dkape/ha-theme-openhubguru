@@ -41,8 +41,15 @@ Scrollbars dazu. Ohne card-mod werden diese Schlüssel ignoriert.
 
 ## Entwicklung
 
+`themes/openhubguru.yaml` wird **generiert**, nicht von Hand bearbeitet. Farben, Radien, Schatten und die
+Schrift stammen aus den Suite-Design-Tokens (`@guru/tokens`), die HA-spezifischen Variablen und `card-mod`
+aus `theme-src/openhubguru.template.yaml`. Details: [`docs/Token-Sync.md`](docs/Token-Sync.md).
+
 ```bash
 pip install pyyaml
+python3 scripts/build_theme.py      # Theme aus tokens/ + Template erzeugen (CI: --check)
+python3 -m unittest discover -s tests
+scripts/sync_tokens.sh [VERSION]    # @guru/tokens aus der Gitea-Registry holen (GITEA_NPM_TOKEN)
 python3 scripts/validate_theme.py   # prüft Struktur, hacs.json, Farbwerte, card-mod-Name
 scripts/simulate_hacs_install.sh    # HACS-Install in Wegwerf-Config + echtes HA check_config (Docker)
 ```
