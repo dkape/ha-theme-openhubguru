@@ -30,8 +30,10 @@ OUT="$(docker run --rm -v "$CONFIG:/config" \
   python -m homeassistant --script check_config -c /config --info frontend 2>&1)" || {
   echo "$OUT"; echo "FEHLER: check_config fehlgeschlagen"; exit 1; }
 echo "$OUT" | tail -n 20
-if echo "$OUT" | grep -qiE "invalid config|Failed config"; then
+# Here-Strings statt `echo | grep -q`: mit pipefail killt grep -q den echo per SIGPIPE,
+# sobald die Ausgabe groß ist -> Pipeline "schlägt fehl", obwohl der Treffer da ist.
+if grep -qiE "invalid config|Failed config" <<<"$OUT"; then
   echo "FEHLER: Theme-Konfiguration ungültig"; exit 1
 fi
-echo "$OUT" | grep -q "openhubguru" || { echo "FEHLER: Theme nicht geladen"; exit 1; }
+grep -qE "^ +openhubguru:" <<<"$OUT" || { echo "FEHLER: Theme nicht geladen"; exit 1; }
 echo "OK: Theme wird von HA $HA_VERSION geladen"
