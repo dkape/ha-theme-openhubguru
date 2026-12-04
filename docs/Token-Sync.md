@@ -32,7 +32,7 @@ sodass das Theme nicht still auseinanderlaufen kann.
 
 1. `build_theme.py --check --contrast-report`: Abbruch, wenn `themes/openhubguru.yaml` ≠ Generat oder ein Kontrastpaar < 4.5:1
 2. `unittest`, 3. `validate_theme.py`
-4. optional `sync_tokens.sh --check` gegen die Registry, nur wenn das Repo-Secret `NPM_READ_TOKEN` gesetzt ist
+4. `sync_tokens.sh --check` gegen die Gitea-npm-Registry (verpflichtend; nutzt `NPM_READ_TOKEN` und `npm` auf dem Runner – bricht ab, wenn Token/npm fehlen oder die vendorte Datei von `@guru/tokens` abweicht)
 
 ## Bewusste Abweichungen von `dist/ha-theme.yaml`
 
@@ -40,7 +40,7 @@ sodass das Theme nicht still auseinanderlaufen kann.
   ungenutzt: Hub/Fin sind laut Suite-Entscheidung oled/dark-only, HACS erwartet genau ein Theme `openhubguru`.
 - **`text-light-primary-color`** = `primary-text-color`: `light-primary-color` ist im Token ein
   15-%-Tint (`rgba(56 189 248 / .15)`); mit HAs dunklem Default-Text darauf (Avatar-Initialen) wären es nur ~1.6:1.
-- **Inter** wird nicht nachgeladen (keine CDN-Requests); ohne lokal installierte Inter greift `system-ui`.
+- **Inter** wird nur angefragt (`"Inter", system-ui, sans-serif`), nicht über ein CDN nachgeladen (keine externen CDN-Requests erlaubt). Ohne lokal installierte Inter-Schriftart zeigt Home Assistant `system-ui`.
 - `codemirror-property` (`#7dd3fc`) und `code-font-family` bleiben Overlay-Literale (keine Suite-Tokens).
 
 ## Diff zum bisherigen Theme (Stand `@guru/tokens@0.1.0`)
