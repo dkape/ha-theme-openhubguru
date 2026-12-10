@@ -1,0 +1,96 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  security:
+    name: Security (Semgrep & Trivy FS)
+    uses: kapeplus.de/shared-pipelines/.gitea/workflows/security-scan.yml@main
+    with:
+      runs-on: amd64
+      fail_on_gitlink: "true"
+
+  validate:
+    # LIGHT: Python-Skripte, kein amd64-Bedarf (siehe shared-pipelines README "Runner-Klassen").
+    runs-on: ${{ vars.CI_RUNNER_LIGHT || 'arm64' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Das Runner-Image ist PEP 668 "externally-managed": ein nacktes `pip install` bricht ab
+      # (daran ist jeder Lauf seit dem Image-Update gescheitert). PyYAML ist meist schon da.
+      - run: python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --break-system-packages pyyaml
+      # Token-Sync: themes/openhubguru.yaml muss exakt dem Generat aus
+      # tokens/ha-theme.tokens.yaml (@guru/tokens, sha256 aus tokens/lock.json) + Template entsprechen.
+      - name: Theme-Sync-Check (@guru/tokens -> themes/openhubguru.yaml)
+        run: python3 scripts/build_theme.py --check --contrast-report
+      - name: Tests
+        run: python3 -m unittest discover -s tests -v
+      - run: python3 scripts/validate_theme.py
+      # Vendorte Token-Datei gegen die Gitea-npm-Registry prüfen (Org-/Repo-Secret NPM_READ_TOKEN).
+      # Schlägt fehl, wenn Token oder npm fehlen, damit Abweichungen von der Registry sofort auffallen.
+      - name: Registry-Check (@guru/tokens-Version aus tokens/lock.json)
+        env:
+          GITEA_NPM_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
+        run: |
+          if [ -z "$GITEA_NPM_TOKEN" ]; then echo "::error::NPM_READ_TOKEN fehlt – Registry-Check kann nicht ausgeführt werden"; exit 1; fi
+          command -v npm >/dev/null || { echo "::error::npm fehlt im Runner – Registry-Check kann nicht ausgeführt werden"; exit 1; }
+          scripts/sync_tokens.sh --check
+
+  github-sync:
+    name: Mirror main to Public GitHub (HACS)
+    needs: [security, validate]
+    if: >-
+      always()
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && github.ref == 'refs/heads/main'
+      && needs.security.result == 'success'
+      && needs.validate.result == 'success'
+    runs-on: ${{ vars.CI_RUNNER_LIGHT || 'arm64' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Push orphan commit to GitHub mirror (dkape/ha-theme-openhubguru)
+        env:
+          GH_MIRROR_TOKEN: ${{ secrets.GITHUBTOKEN }}
+        run: |
+          if [ -z "$GH_MIRROR_TOKEN" ]; then
+            echo "::error::GITHUBTOKEN fehlt – GitHub-Mirror-Sync kann nicht ausgeführt werden"
+            exit 1
+          fi
+          ASKPASS_SCRIPT="$(mktemp)"
+          trap 'rm -f "$ASKPASS_SCRIPT"' EXIT
+          chmod 700 "$ASKPASS_SCRIPT"
+          cat <<'EOF' > "$ASKPASS_SCRIPT"
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$GH_MIRROR_TOKEN" ;;
+          esac
+          EOF
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          ORPHAN_SHA="$(GIT_AUTHOR_NAME='Gitea Mirror' GIT_AUTHOR_EMAIL='noreply@kapeplus.de' GIT_COMMITTER_NAME='Gitea Mirror' GIT_COMMITTER_EMAIL='noreply@kapeplus.de' git commit-tree 'HEAD^{tree}' -m "chore: mirror main ($SHORT_SHA)")"
+          GIT_ASKPASS="$ASKPASS_SCRIPT" GIT_TERMINAL_PROMPT=0 \
+            git push --force https://github.com/dkape/ha-theme-openhubguru.git "$ORPHAN_SHA:refs/heads/main"
+
+  auto-fix:
+    name: AI Auto-Fix
+    needs: [security, validate]
+    if: >-
+      always() && github.event_name == 'pull_request'
+      && (needs.security.result == 'failure' || needs.validate.result == 'failure')
+      && !startsWith(github.head_ref || github.ref_name, 'renovate/')
+    uses: kapeplus.de/shared-pipelines/.gitea/workflows/auto-fix.yml@main
+    with:
+      yolo-mode: "false"
+    secrets:
+      gitea_token: ${{ secrets.GITEATOKEN }}
+      router_token: ${{ secrets.OHUB_ROUTER_TOKEN }}
